@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MUSCLE CARS LUNA — Classic American Cars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;500;600;700&family=Barlow:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream:#f2ead8; --tan:#d9c9a8; --rust:#c0392b; --rust2:#e74c3c;
+      --black:#0d0b09; --dark:#181410; --mid:#2a2318; --stroke:#3a3020;
+      --muted:#7a6e5a;
+      --fh:'Bebas Neue',Impact,sans-serif;
+      --fb:'Barlow Condensed',sans-serif;
+      --fr:'Barlow',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--black);color:var(--cream);font-family:var(--fb);cursor:none;overflow-x:hidden}
+    ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--black)}::-webkit-scrollbar-thumb{background:var(--rust)}
+
+    /* CURSOR */
+    #cur{width:12px;height:12px;background:var(--rust);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+    #ring{width:36px;height:36px;border:1.5px solid rgba(192,57,43,.45);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99998;transform:translate(-50%,-50%)}
+
+    /* ── AUTH ── */
+    #auth{position:fixed;inset:0;background:var(--black);z-index:8000;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+    #auth.out{opacity:0;pointer-events:none}
+    .aw{display:grid;grid-template-columns:1fr 1fr;width:min(880px,95vw);min-height:500px;border:1px solid var(--stroke)}
+    .al{background:var(--rust);padding:52px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .al::after{content:'LUNA';position:absolute;font-family:var(--fh);font-size:11rem;color:rgba(0,0,0,.12);bottom:-15px;left:-8px;line-height:1;pointer-events:none}
+    .al-brand{font-family:var(--fh);font-size:3rem;color:var(--cream);letter-spacing:.04em;line-height:1}
+    .al-brand span{display:block;font-size:1rem;font-family:var(--fb);letter-spacing:.3em;color:rgba(242,234,216,.6);margin-top:5px}
+    .al-tag{font-family:var(--fh);font-size:2.2rem;color:var(--cream);line-height:1.1}
+    .ar{background:var(--dark);padding:44px;display:flex;flex-direction:column;justify-content:center}
+    .a-tabs{display:flex;margin-bottom:28px;border-bottom:1px solid var(--stroke)}
+    .a-tab{font-family:var(--fh);font-size:1.3rem;letter-spacing:.08em;background:none;border:none;color:var(--muted);padding:8px 18px 8px 0;cursor:none;position:relative;transition:color .2s}
+    .a-tab::after{content:'';position:absolute;bottom:-1px;left:0;height:2px;width:0;background:var(--rust);transition:width .3s}
+    .a-tab.on{color:var(--cream)}.a-tab.on::after{width:100%}
+    .a-form{display:none;flex-direction:column;gap:13px}.a-form.on{display:flex}
+    .f{display:flex;flex-direction:column;gap:5px}
+    .f label{font-family:var(--fb);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+    .f input{background:var(--mid);border:1px solid var(--stroke);border-bottom:2px solid var(--stroke);padding:11px 13px;color:var(--cream);font-family:var(--fb);font-size:14px;outline:none;transition:border-color .2s}
+    .f input:focus{border-color:var(--rust)}
+    .f input::placeholder{color:#4a4030}
+    .a-err{font-size:12px;color:var(--rust2);min-height:15px}
+    .btn-a{background:var(--rust);border:none;color:var(--cream);font-family:var(--fh);font-size:1.2rem;letter-spacing:.15em;padding:13px 22px;cursor:none;transition:background .2s;width:100%}
+    .btn-a:hover{background:var(--rust2)}
+    .a-sw{font-size:12px;color:var(--muted);text-align:center}.a-sw a{color:var(--rust2);text-decoration:none;cursor:none}
+
+    /* ── NAVBAR ── */
+    #nav{position:fixed;top:0;left:0;right:0;height:58px;background:rgba(13,11,9,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--stroke);display:flex;align-items:center;padding:0 44px;z-index:500;gap:36px}
+    .n-logo{font-family:var(--fh);font-size:1.6rem;letter-spacing:.12em;color:var(--cream)}
+    .n-logo em{color:var(--rust);font-style:normal}
+    .n-links{display:flex;gap:24px;flex:1}
+    .n-link{font-family:var(--fb);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;cursor:none;transition:color .2s;position:relative}
+    .n-link::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--rust);transition:width .25s}
+    .n-link:hover,.n-link.on{color:var(--cream)}.n-link:hover::after,.n-link.on::after{width:100%}
+    .n-r{display:flex;align-items:center;gap:14px}
+    #uname{font-family:var(--fb);font-size:13px;color:var(--muted)}#uname strong{color:var(--rust2)}
+    .btn-cart{position:relative;background:none;border:1px solid var(--stroke);padding:7px 14px;color:var(--cream);font-family:var(--fb);font-size:12px;letter-spacing:.1em;cursor:none;display:flex;align-items:center;gap:9px;transition:border-color .2s,color .2s}
+    .btn-cart:hover{border-color:var(--rust);color:var(--rust)}
+    #cbadge{background:var(--rust);color:var(--cream);font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:2px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+    .btn-lo{background:none;border:1px solid var(--stroke);color:var(--muted);font-family:var(--fb);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;cursor:none;transition:all .2s}
+    .btn-lo:hover{border-color:var(--rust);color:var(--rust)}
+
+    /* ── PAGES ── */
+    .pg{display:none;padding-top:58px}.pg.on{display:block}
+
+    /* ── HERO ── */
+    #hero{min-height:100vh;display:flex;align-items:flex-end;position:relative;overflow:hidden}
+    .hbg{position:absolute;inset:0;background:linear-gradient(to right,rgba(13,11,9,.96) 38%,rgba(13,11,9,.25) 100%),url('https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=1600&q=80') center/cover no-repeat}
+    .hc{position:relative;z-index:1;padding:0 76px 76px;max-width:780px}
+    .h-eye{font-family:var(--fb);font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:var(--rust);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+    .h-eye::before{content:'';display:block;width:38px;height:1px;background:var(--rust)}
+    .h-title{font-family:var(--fh);font-size:clamp(5rem,11vw,9.5rem);line-height:.92;color:var(--cream);margin-bottom:22px}
+    .h-title .ol{-webkit-text-stroke:1px var(--cream);color:transparent}
+    .h-title .red{color:var(--rust)}
+    .h-sub{font-family:var(--fr);font-size:15px;color:var(--tan);max-width:420px;line-height:1.75;margin-bottom:36px}
+    .h-cta{display:flex;gap:14px;align-items:center}
+    .btn-p{background:var(--rust);border:none;color:var(--cream);font-family:var(--fh);font-size:1.15rem;letter-spacing:.15em;padding:15px 38px;cursor:none;transition:background .2s;display:inline-block;text-decoration:none}
+    .btn-p:hover{background:var(--rust2)}
+    .btn-g{background:none;border:1px solid rgba(242,234,216,.28);color:var(--cream);font-family:var(--fh);font-size:1.15rem;letter-spacing:.15em;padding:15px 38px;cursor:none;transition:all .2s;text-decoration:none;display:inline-block}
+    .btn-g:hover{border-color:var(--rust);color:var(--rust)}
+    .h-stats{position:absolute;right:76px;bottom:76px;display:flex;gap:44px}
+    .stat-n{font-family:var(--fh);font-size:3rem;color:var(--cream);line-height:1}
+    .stat-n span{color:var(--rust)}
+    .stat-l{font-family:var(--fb);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+    /* MARQUEE */
+    .mq{background:var(--rust);overflow:hidden;padding:9px 0;white-space:nowrap}
+    .mq-t{display:inline-flex;animation:mq 22s linear infinite}
+    .mq-i{font-family:var(--fh);font-size:1rem;letter-spacing:.2em;color:var(--cream);padding:0 28px}
+    .mq-i::after{content:' ✦ ';color:rgba(255,255,255,.35)}
+    @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+    /* ── SECTIONS ── */
+    .sec{padding:90px 76px}
+    .sec-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px}
+    .sec-lbl{font-family:var(--fb);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);margin-bottom:8px}
+    .sec-ttl{font-family:var(--fh);font-size:clamp(2.4rem,5vw,4.2rem);line-height:1;color:var(--cream)}
+    .sec-a{font-family:var(--fb);font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);text-decoration:none;cursor:none;border-bottom:1px solid var(--stroke);padding-bottom:2px;transition:color .2s,border-color .2s}
+    .sec-a:hover{color:var(--rust);border-color:var(--rust)}
+
+    /* ── CARDS ── */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px}
+    .card{background:var(--dark);position:relative;overflow:hidden;cursor:none;border:1px solid var(--stroke)}
+    .c-img{height:230px;overflow:hidden;position:relative}
+    .c-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.16,1,.3,1),filter .4s;filter:saturate(.65)}
+    .card:hover .c-img img{transform:scale(1.08);filter:saturate(1)}
+    .c-badge{position:absolute;top:14px;left:14px;background:var(--rust);color:var(--cream);font-family:var(--fb);font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:3px 9px}
+    .c-yr{position:absolute;bottom:0;right:4px;font-family:var(--fh);font-size:4.5rem;color:rgba(0,0,0,.32);line-height:1;pointer-events:none}
+    .c-body{padding:22px;border-top:1px solid var(--stroke)}
+    .c-make{font-family:var(--fb);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--rust);margin-bottom:5px}
+    .c-name{font-family:var(--fh);font-size:1.8rem;letter-spacing:.03em;color:var(--cream);line-height:1;margin-bottom:9px}
+    .c-specs{display:flex;gap:14px;margin-bottom:18px}
+    .sp{font-family:var(--fb);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+    .sp::before{content:'—';color:var(--stroke);font-size:10px}
+    .c-bot{display:flex;justify-content:space-between;align-items:center}
+    .c-price{font-family:var(--fh);font-size:1.7rem;color:var(--cream);line-height:1}
+    .c-price small{display:block;font-family:var(--fb);font-size:10px;letter-spacing:.1em;color:var(--muted)}
+    .btn-add{background:none;border:1px solid var(--stroke);color:var(--cream);font-family:var(--fb);font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:9px 16px;cursor:none;transition:all .25s}
+    .btn-add:hover{background:var(--rust);border-color:var(--rust)}
+
+    /* REVEAL */
+    .rev{opacity:0;transform:translateY(36px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+    .rev.vis{opacity:1;transform:none}
+
+    /* ── FILTER ── */
+    .fbar{display:flex;gap:0;margin-bottom:44px;border:1px solid var(--stroke);width:fit-content}
+    .fbtn{background:none;border:none;border-right:1px solid var(--stroke);color:var(--muted);font-family:var(--fb);font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:9px 20px;cursor:none;transition:all .2s}
+    .fbtn:last-child{border-right:none}
+    .fbtn.on{background:var(--rust);color:var(--cream)}
+    .fbtn:not(.on):hover{color:var(--cream);background:var(--mid)}
+
+    /* ── ABOUT ── */
+    .about{display:grid;grid-template-columns:1fr 1fr;min-height:460px}
+    .a-img{position:relative;overflow:hidden}
+    .a-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.45) brightness(.7)}
+    .a-img::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(192,57,43,.28),transparent)}
+    .a-txt{background:var(--dark);padding:72px 64px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--stroke)}
+    .a-txt h2{font-family:var(--fh);font-size:3.2rem;line-height:1;color:var(--cream);margin-bottom:20px}
+    .a-txt p{font-family:var(--fr);font-size:15px;color:var(--tan);line-height:1.8;margin-bottom:32px}
+
+    /* ── CART DRAWER ── */
+    #drawer{position:fixed;top:0;right:0;width:400px;height:100%;background:var(--dark);border-left:1px solid var(--stroke);z-index:6000;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+    #drawer.open{transform:none}
+    #dbk{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5999;display:none}
+    #dbk.show{display:block}
+    .d-hd{padding:26px 26px 18px;border-bottom:1px solid var(--stroke);display:flex;justify-content:space-between;align-items:center}
+    .d-title{font-family:var(--fh);font-size:1.9rem;letter-spacing:.08em}
+    .d-cl{background:none;border:1px solid var(--stroke);color:var(--muted);width:34px;height:34px;font-size:15px;cursor:none;transition:all .2s}
+    .d-cl:hover{border-color:var(--rust);color:var(--rust)}
+    #citems{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+    .e-cart{text-align:center;padding:56px 18px;color:var(--muted);font-family:var(--fb);font-size:13px;letter-spacing:.1em}
+    .e-icon{font-size:2.8rem;display:block;margin-bottom:14px;opacity:.3}
+    .ci{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;background:var(--mid);padding:12px;border:1px solid var(--stroke)}
+    .ci-img{height:56px;overflow:hidden}.ci-img img{width:100%;height:100%;object-fit:cover}
+    .ci-nm{font-family:var(--fh);font-size:1.05rem;margin-bottom:3px;line-height:1}
+    .ci-yr{font-family:var(--fb);font-size:11px;letter-spacing:.15em;color:var(--muted);margin-bottom:8px}
+    .ci-pr{font-family:var(--fb);font-size:13px;color:var(--rust2)}
+    .qty-row{display:flex;align-items:center;gap:7px;margin-top:7px}
+    .qb{width:24px;height:24px;background:var(--dark);border:1px solid var(--stroke);color:var(--cream);font-size:14px;cursor:none;display:flex;align-items:center;justify-content:center;transition:all .15s}
+    .qb:hover{background:var(--rust);border-color:var(--rust)}
+    .qv{font-family:var(--fb);font-size:12px;min-width:18px;text-align:center}
+    .ci-rm{background:none;border:none;color:#4a4030;font-size:17px;cursor:none;align-self:flex-start;transition:color .2s}
+    .ci-rm:hover{color:var(--rust)}
+    .d-ft{padding:22px 26px;border-top:1px solid var(--stroke)}
+    .d-tot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+    .d-tot-l{font-family:var(--fb);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+    .d-tot-a{font-family:var(--fh);font-size:2.1rem;color:var(--cream)}
+
+    /* ── CHECKOUT MODAL ── */
+    #ckout{position:fixed;inset:0;background:rgba(0,0,0,.87);z-index:7000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+    #ckout.show{opacity:1;pointer-events:all}
+    .mp{background:var(--dark);border:1px solid var(--stroke);width:min(520px,95vw);max-height:90vh;overflow-y:auto;padding:44px;position:relative;animation:sup .4s cubic-bezier(.16,1,.3,1)}
+    @keyframes sup{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+    .mp h2{font-family:var(--fh);font-size:2.4rem;margin-bottom:6px}
+    .mp-sub{font-family:var(--fb);font-size:11px;letter-spacing:.15em;color:var(--muted);margin-bottom:28px}
+    .m-cl{position:absolute;top:18px;right:18px;background:none;border:1px solid var(--stroke);color:var(--muted);width:32px;height:32px;cursor:none;font-size:13px;transition:all .2s}
+    .m-cl:hover{border-color:var(--rust);color:var(--rust)}
+    .olines{background:var(--mid);border:1px solid var(--stroke);padding:14px;margin-bottom:24px;display:flex;flex-direction:column;gap:9px}
+    .oline{display:flex;justify-content:space-between;font-family:var(--fb);font-size:13px;color:var(--tan)}
+    .oline.tot{border-top:1px solid var(--stroke);padding-top:9px;font-size:14px;color:var(--cream);font-weight:600}
+    .mf{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}
+
+    /* SHOP PAGE */
+    .sh-hero{padding:90px 76px 52px;background:var(--dark);border-bottom:1px solid var(--stroke)}
+    .sh-hero h1{font-family:var(--fh);font-size:clamp(3.8rem,8vw,6.5rem);line-height:.9;margin-bottom:14px}
+    .sh-hero p{font-family:var(--fr);font-size:14px;color:var(--muted);max-width:460px}
+    .sh-body{padding:52px 76px}
+
+    /* ── TOAST ── */
+    #toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(18px);background:var(--mid);border:1px solid var(--stroke);border-left:3px solid var(--rust);padding:13px 26px;font-family:var(--fb);font-size:13px;letter-spacing:.06em;color:var(--cream);z-index:99000;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    #toast.ok{border-left-color:#5a9a6a}
+
+    /* RESPONSIVE */
+    @media(max-width:860px){
+      .aw{grid-template-columns:1fr}.al{display:none}
+      #nav{padding:0 20px;gap:16px}.n-links{display:none}
+      .hc{padding:0 28px 56px}.h-stats{right:28px;bottom:56px;gap:20px}
+      .sec{padding:56px 28px}.sec-hd{flex-direction:column;align-items:flex-start;gap:16px}
+      .about{grid-template-columns:1fr}.a-img{height:280px}.a-txt{padding:44px 28px}
+      #drawer{width:100%}.sh-hero,.sh-body{padding-left:28px;padding-right:28px}
+    }
+  </style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="ring"></div>
+
+<!-- AUTH -->
+<div id="auth">
+  <div class="aw">
+    <div class="al">
+      <div class="al-brand">MUSCLE CARS<span>LUNA EST. 1958</span></div>
+      <div class="al-tag">ACERO PURO.<br/>POTENCIA<br/>SIN IGUAL.</div>
+    </div>
+    <div class="ar">
+      <div class="a-tabs">
+        <button class="a-tab on" data-tab="l">Ingresar</button>
+        <button class="a-tab" data-tab="r">Registro</button>
+      </div>
+      <form id="lf" class="a-form on" novalidate>
+        <div class="f"><label>Correo</label><input type="email" id="le" placeholder="correo@ejemplo.com"/></div>
+        <div class="f"><label>Contraseña</label><input type="password" id="lp" placeholder="••••••••"/></div>
+        <p class="a-err" id="lerr"></p>
+        <button type="submit" class="btn-a">ENTRAR →</button>
+        <p class="a-sw">¿Sin cuenta? <a href="#" data-sw="r">Regístrate aquí</a></p>
+      </form>
+      <form id="rf" class="a-form" novalidate>
+        <div class="f"><label>Nombre</label><input type="text" id="rn" placeholder="Tu nombre"/></div>
+        <div class="f"><label>Correo</label><input type="email" id="re" placeholder="correo@ejemplo.com"/></div>
+        <div class="f"><label>Contraseña</label><input type="password" id="rp" placeholder="Mínimo 6 caracteres"/></div>
+        <p class="a-err" id="rerr"></p>
+        <button type="submit" class="btn-a">CREAR CUENTA →</button>
+        <p class="a-sw">¿Ya tienes cuenta? <a href="#" data-sw="l">Inicia sesión</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="n-logo"><em>MUSCLE</em> CARS LUNA</div>
+  <div class="n-links">
+    <a href="#" class="n-link on" data-pg="home">Inicio</a>
+    <a href="#" class="n-link" data-pg="shop">Catálogo</a>
+  </div>
+  <div class="n-r">
+    <span id="uname"></span>
+    <button class="btn-cart" id="crt-btn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39A2 2 0 009.66 16h9.72a2 2 0 001.98-1.73L22.66 6H6"/></svg>
+      GARAJE <span id="cbadge">0</span>
+    </button>
+    <button class="btn-lo" id="btn-lo">SALIR</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="pg on" id="pg-home">
+  <section id="hero">
+    <div class="hbg"></div>
+    <div class="hc">
+      <div class="h-eye">Colección Exclusiva — Desde 1958</div>
+      <h1 class="h-title">MUSCLE<br/><span class="ol">CARS</span><br/><span class="red">LUNA</span></h1>
+      <p class="h-sub">Los autos americanos más icónicos de todos los tiempos. Mustang, Rambler, Packard y más — hierro puro, historia viva.</p>
+      <div class="h-cta">
+        <button class="btn-p" data-go="shop">VER CATÁLOGO</button>
+        <a href="#feat" class="btn-g">DESTACADOS</a>
+      </div>
+    </div>
+    <div class="h-stats">
+      <div><div class="stat-n">60<span>+</span></div><div class="stat-l">Modelos Disponibles</div></div>
+      <div><div class="stat-n">67<span>+</span></div><div class="stat-l">Años de Historia</div></div>
+    </div>
+  </section>
+  <div class="mq"><div class="mq-t" id="mqt">
+    <span class="mq-i">FORD MUSTANG</span><span class="mq-i">RAMBLER REBEL</span><span class="mq-i">PACKARD CARIBBEAN</span><span class="mq-i">STUDEBAKER HAWK</span><span class="mq-i">HUDSON HORNET</span><span class="mq-i">HD PANHEAD</span><span class="mq-i">INDIAN CHIEF</span><span class="mq-i">PONTIAC GTO</span>
+    <span class="mq-i">FORD MUSTANG</span><span class="mq-i">RAMBLER REBEL</span><span class="mq-i">PACKARD CARIBBEAN</span><span class="mq-i">STUDEBAKER HAWK</span><span class="mq-i">HUDSON HORNET</span><span class="mq-i">HD PANHEAD</span><span class="mq-i">INDIAN CHIEF</span><span class="mq-i">PONTIAC GTO</span>
+  </div></div>
+  <section class="sec" id="feat">
+    <div class="sec-hd rev">
+      <div><p class="sec-lbl">Selección Especial</p><h2 class="sec-ttl">MODELOS DESTACADOS</h2></div>
+      <a href="#" class="sec-a" data-go="shop">Ver todos →</a>
+    </div>
+    <div class="grid" id="fg"></div>
+  </section>
+  <div class="about rev">
+    <div class="a-img"><img src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=900&q=80" alt="Classic Car"/></div>
+    <div class="a-txt">
+      <p class="sec-lbl">Nuestra Historia</p>
+      <h2>PASIÓN POR LOS CLÁSICOS AMERICANOS</h2>
+      <p>Desde 1958, Muscle Cars Luna ha sido el destino de los coleccionistas más exigentes de México y América Latina. Cada unidad — desde un Packard de los 50's hasta un Mustang del '68, o una Harley Panhead del '49 — ha sido inspeccionada, restaurada y certificada a mano.</p>
+      <button class="btn-p" style="width:fit-content">CONOCER MÁS</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div class="pg" id="pg-shop">
+  <div class="sh-hero">
+    <p class="sec-lbl">Catálogo Completo</p>
+    <h1>TODO EL<br/><span style="color:var(--rust)">CATÁLOGO</span></h1>
+    <p>Mustang, Rambler, Packard, Studebaker, Hudson y las mejores motos clásicas — Harley-Davidson, Indian y más.</p>
+  </div>
+  <div class="sh-body">
+    <div class="fbar" id="fbar">
+      <button class="fbtn on" data-cat="all">TODOS</button>
+      <button class="fbtn" data-cat="muscle">MUSCLE</button>
+      <button class="fbtn" data-cat="luxury">LUXURY</button>
+      <button class="fbtn" data-cat="sport">SPORT</button>
+      <button class="fbtn" data-cat="pony">PONY CAR</button>
+      <button class="fbtn" data-cat="moto">MOTOS</button>
+    </div>
+    <div class="grid" id="sg"></div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div id="dbk"></div>
+<aside id="drawer">
+  <div class="d-hd"><h2 class="d-title">TU GARAJE</h2><button class="d-cl" id="dcl">✕</button></div>
+  <div id="citems"></div>
+  <div class="d-ft" id="dft" style="display:none">
+    <div class="d-tot"><span class="d-tot-l">Total</span><span class="d-tot-a" id="dtot">$0</span></div>
+    <button class="btn-p" style="width:100%" id="btn-ck">PROCEDER AL PAGO →</button>
+  </div>
+</aside>
+
+<!-- CHECKOUT -->
+<div id="ckout">
+  <div class="mp">
+    <button class="m-cl" id="mcl">✕</button>
+    <h2>CONFIRMAR<br/>PEDIDO</h2>
+    <p class="mp-sub">REVISA Y COMPLETA TU COMPRA</p>
+    <div class="olines" id="olines"></div>
+    <div class="mf">
+      <div class="f"><label>Dirección de Entrega</label><input type="text" id="saddr" placeholder="Calle, Colonia, Ciudad"/></div>
+      <div class="f"><label>Nombre en Tarjeta</label><input type="text" id="cnm" placeholder="JOHN DOE"/></div>
+      <div class="f"><label>Número de Tarjeta (simulado)</label><input type="text" id="cnum" placeholder="1234 5678 9012 3456" maxlength="19"/></div>
+    </div>
+    <button class="btn-a" id="btn-cf">CONFIRMAR COMPRA →</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+   IRON ROAD MOTORS — JavaScript
+   Autenticación y Carrito via localStorage
+===================================================== */
+
+// ─── CURSOR ──────────────────────────────────────────
+const CUR = document.getElementById('cur'), RING = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function ac(){CUR.style.left=mx+'px';CUR.style.top=my+'px';rx+=(mx-rx)*.11;ry+=(my-ry)*.11;RING.style.left=rx+'px';RING.style.top=ry+'px';requestAnimationFrame(ac)})();
+
+
+// ─── CATALOG ─────────────────────────────────────────
+// Cada auto tiene un `q` (query de búsqueda para Pexels) + img placeholder
+const CARS=[
+  // ── AUTOS ──
+  {id:1,  mk:'Ford',          nm:'Mustang Fastback',      yr:1968, cat:'pony',   px:97500,  hp:'320 HP', eng:'V8 5.0L',   q:'1968 Ford Mustang fastback classic'},
+  {id:2,  mk:'Shelby',        nm:'GT500 Mustang',         yr:1967, cat:'pony',   px:285000, hp:'428 HP', eng:'V8 7.0L',   q:'Shelby GT500 Mustang 1967 muscle car'},
+  {id:3,  mk:'AMC Rambler',   nm:'Rebel SST Fastback',    yr:1967, cat:'muscle', px:62000,  hp:'280 HP', eng:'V8 6.4L',   q:'AMC Rambler classic american car'},
+  {id:4,  mk:'AMC Rambler',   nm:'American 440',          yr:1969, cat:'pony',   px:54000,  hp:'225 HP', eng:'I6 3.8L',   q:'AMC Rambler American vintage car'},
+  {id:5,  mk:'Packard',       nm:'Caribbean Convertible', yr:1956, cat:'luxury', px:148000, hp:'310 HP', eng:'V8 5.8L',   q:'Packard Caribbean 1956 convertible classic'},
+  {id:6,  mk:'Packard',       nm:'Patrician Sedan',       yr:1954, cat:'luxury', px:122000, hp:'212 HP', eng:'V8 5.8L',   q:'Packard vintage luxury classic american sedan'},
+  {id:7,  mk:'Studebaker',    nm:'Golden Hawk',           yr:1957, cat:'sport',  px:78000,  hp:'275 HP', eng:'V8 4.7L',   q:'Studebaker Golden Hawk classic coupe'},
+  {id:8,  mk:'Hudson',        nm:'Hornet Club Coupe',     yr:1952, cat:'luxury', px:88000,  hp:'145 HP', eng:'I6 5.0L',   q:'Hudson Hornet 1952 classic american'},
+  {id:9,  mk:'DeSoto',        nm:'Firedome Convertible',  yr:1955, cat:'luxury', px:72000,  hp:'200 HP', eng:'V8 4.5L',   q:'DeSoto Firedome 1955 vintage convertible'},
+  {id:10, mk:'Oldsmobile',    nm:'442 W-30',              yr:1970, cat:'muscle', px:118000, hp:'370 HP', eng:'V8 6.6L',   q:'Oldsmobile 442 muscle car classic'},
+  {id:11, mk:'Pontiac',       nm:'GTO The Judge',         yr:1969, cat:'muscle', px:112000, hp:'400 HP', eng:'V8 6.6L',   q:'Pontiac GTO Judge 1969 muscle car'},
+  {id:12, mk:'Plymouth',      nm:'Barracuda Formula S',   yr:1970, cat:'muscle', px:138000, hp:'425 HP', eng:'V8 7.0L',   q:'Plymouth Barracuda 1970 muscle car'},
+  {id:13, mk:'Nash',          nm:'Metropolitan 1500',     yr:1961, cat:'pony',   px:38000,  hp:'90 HP',  eng:'I4 1.5L',   q:'Nash Metropolitan vintage small classic car'},
+  {id:14, mk:'Edsel',         nm:'Citation Convertible',  yr:1958, cat:'luxury', px:95000,  hp:'345 HP', eng:'V8 6.7L',   q:'Edsel Ford 1958 vintage american car'},
+  // ── MOTOS ──
+  {id:15, mk:'Harley-Davidson',nm:'Panhead FL',           yr:1949, cat:'moto',   px:48000,  hp:'55 HP',  eng:'V-Twin 74ci', q:'Harley Davidson Panhead vintage motorcycle'},
+  {id:16, mk:'Harley-Davidson',nm:'Knucklehead EL',       yr:1941, cat:'moto',   px:62000,  hp:'45 HP',  eng:'V-Twin 61ci', q:'Harley Davidson Knucklehead vintage classic motorcycle'},
+  {id:17, mk:'Indian',         nm:'Chief Roadmaster',     yr:1948, cat:'moto',   px:72000,  hp:'50 HP',  eng:'V-Twin 74ci', q:'Indian Chief 1948 classic motorcycle'},
+  {id:18, mk:'Indian',         nm:'Scout 741 Military',   yr:1942, cat:'moto',   px:55000,  hp:'30 HP',  eng:'V-Twin 45ci', q:'Indian Scout vintage military motorcycle'},
+  {id:19, mk:'Harley-Davidson',nm:'Electra Glide FLH',    yr:1965, cat:'moto',   px:42000,  hp:'60 HP',  eng:'V-Twin 74ci', q:'Harley Davidson Electra Glide classic chrome motorcycle'},
+  {id:20, mk:'Henderson',      nm:'Streamline Four',      yr:1930, cat:'moto',   px:44000,  hp:'40 HP',  eng:'Inline-4',    q:'Henderson vintage antique motorcycle 1930'},
+];
+const FEAT=[1,2,5,11];
+
+// ─── PEXELS IMAGE LOADER ─────────────────────────────
+// Clave pública de Pexels (gratuita, uso personal/demo)
+const PEXELS_KEY = 'NwxDAkXBP2rDyJGlULaYb5oSy5MZNpPGxvTVXkBIBEBfwO9p6fuyF6Rt';
+const IMG_CACHE = {};
+
+async function loadCarImage(car) {
+  if (IMG_CACHE[car.id]) return IMG_CACHE[car.id];
+  try {
+    const r = await fetch(
+      `https://api.pexels.com/v1/search?query=${encodeURIComponent(car.q)}&per_page=1&orientation=landscape`,
+      { headers: { Authorization: PEXELS_KEY } }
+    );
+    const d = await r.json();
+    const url = d.photos?.[0]?.src?.large || getFallback(car.cat);
+    IMG_CACHE[car.id] = url;
+    return url;
+  } catch {
+    return getFallback(car.cat);
+  }
+}
+
+function getFallback(cat) {
+  const fb = {
+    pony:   'https://images.unsplash.com/photo-1567808291548-fc3ee04dbcf0?w=600&q=80',
+    muscle: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&q=80',
+    luxury: 'https://images.unsplash.com/photo-1489824904134-891ab64532f1?w=600&q=80',
+    sport:  'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600&q=80',
+    moto:   'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=80',
+  };
+  return fb[cat] || fb.muscle;
+}
+
+// Precarga todas las imágenes al inicio
+async function preloadImages() {
+  await Promise.all(CARS.map(c => loadCarImage(c)));
+}
+
+
+// ─── KEYS ─────────────────────────────────────────────
+const K={U:'mcl_users',S:'mcl_session',C:'mcl_cart'};
+
+// ─── STATE ────────────────────────────────────────────
+let ST={user:null,cart:[],page:'home',fcat:'all'};
+
+// ─── STORAGE ──────────────────────────────────────────
+const getU=()=>JSON.parse(localStorage.getItem(K.U)||'[]');
+const setU=u=>localStorage.setItem(K.U,JSON.stringify(u));
+const getC=e=>(JSON.parse(localStorage.getItem(K.C)||'{}'))[e]||[];
+const setC=(e,c)=>{const a=JSON.parse(localStorage.getItem(K.C)||'{}');a[e]=c;localStorage.setItem(K.C,JSON.stringify(a))};
+
+// ─── AUTH LOGIC ──────────────────────────────────────
+function reg(name,email,pass){
+  const u=getU();
+  if(u.find(x=>x.email===email))return{ok:false,msg:'Este correo ya está registrado.'};
+  if(pass.length<6)return{ok:false,msg:'La contraseña debe tener mínimo 6 caracteres.'};
+  u.push({name,email,pass});setU(u);return{ok:true};
+}
+function lgn(email,pass){
+  const u=getU().find(x=>x.email===email&&x.pass===pass);
+  if(!u)return{ok:false,msg:'Correo o contraseña incorrectos.'};
+  localStorage.setItem(K.S,JSON.stringify(u));return{ok:true,user:u};
+}
+function lgt(){if(ST.user)setC(ST.user.email,ST.cart);localStorage.removeItem(K.S);ST.user=null;ST.cart=[];authShow();updateCart()}
+function autoLogin(){const s=localStorage.getItem(K.S);if(!s)return false;ST.user=JSON.parse(s);ST.cart=getC(ST.user.email);return true}
+
+// ─── UI AUTH ─────────────────────────────────────────
+function authShow(){document.getElementById('auth').classList.remove('out')}
+function authHide(){document.getElementById('auth').classList.add('out')}
+function setTab(t){
+  document.querySelectorAll('.a-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.a-form').forEach(f=>f.classList.remove('on'));
+  document.getElementById(t==='l'?'lf':'rf').classList.add('on');
+}
+document.querySelectorAll('.a-tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+document.querySelectorAll('[data-sw]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();setTab(a.dataset.sw)}));
+
+document.getElementById('lf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const res=lgn(document.getElementById('le').value.trim(),document.getElementById('lp').value);
+  if(!res.ok){document.getElementById('lerr').textContent=res.msg;return}
+  ST.user=res.user;ST.cart=getC(ST.user.email);onLogin();
+});
+document.getElementById('rf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=document.getElementById('rn').value.trim(),em=document.getElementById('re').value.trim(),p=document.getElementById('rp').value;
+  const r=reg(n,em,p);
+  if(!r.ok){document.getElementById('rerr').textContent=r.msg;return}
+  lgn(em,p);ST.user=JSON.parse(localStorage.getItem(K.S));ST.cart=[];onLogin();
+});
+function onLogin(){authHide();document.getElementById('uname').innerHTML=`<strong>${ST.user.name.split(' ')[0]}</strong>`;updateCart();renderFeatured();renderShop();toast(`Bienvenido a Muscle Cars Luna, ${ST.user.name}! 🏎️`,true)}
+document.getElementById('btn-lo').addEventListener('click',lgt);
+
+// ─── PAGES ───────────────────────────────────────────
+function setPage(p){
+  document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  document.querySelectorAll('.n-link').forEach(l=>l.classList.toggle('on',l.dataset.pg===p));
+  ST.page=p;window.scrollTo(0,0);
+  if(p==='shop')renderShop();
+}
+document.querySelectorAll('.n-link').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();setPage(l.dataset.pg)}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.go)));
+
+// ─── UTILS ───────────────────────────────────────────
+const fmt=n=>'$'+n.toLocaleString('es-MX');
+
+// ─── RENDER ──────────────────────────────────────────
+// Fallbacks y cardHTML
+function cardHTML(c, imgUrl){
+  const badge = c.cat==='moto' ? '🏍️ MOTO' : c.cat.toUpperCase();
+  const src = imgUrl || getFallback(c.cat);
+  return`<div class="card rev"><div class="c-img"><img src="${src}" alt="${c.mk} ${c.nm}" loading="lazy" onerror="this.onerror=null;this.src='${getFallback(c.cat)}'"/><div class="c-badge">${badge}</div><div class="c-yr">${c.yr}</div></div><div class="c-body"><p class="c-make">${c.mk}</p><h3 class="c-name">${c.nm}</h3><div class="c-specs"><span class="sp">${c.eng}</span><span class="sp">${c.hp}</span></div><div class="c-bot"><div class="c-price">${fmt(c.px)}<small>USD / PRECIO BASE</small></div><button class="btn-add" data-id="${c.id}">+ GARAJE</button></div></div></div>`
+}
+
+function bindAdds(el){el.querySelectorAll('.btn-add').forEach(b=>b.addEventListener('click',()=>addToCart(+b.dataset.id)))}
+
+async function renderFeatured(){
+  const g=document.getElementById('fg');
+  const featured=CARS.filter(c=>FEAT.includes(c.id));
+  // Render rápido con fallback
+  g.innerHTML=featured.map(c=>cardHTML(c, IMG_CACHE[c.id])).join('');
+  bindAdds(g);revealAll();
+  // Carga imágenes reales y actualiza
+  for(const c of featured){
+    const url=await loadCarImage(c);
+    const img=g.querySelector(`[data-id="${c.id}"]`)?.closest('.card')?.querySelector('img');
+    if(img) img.src=url;
+  }
+}
+
+async function renderShop(cat=ST.fcat){
+  ST.fcat=cat;
+  const g=document.getElementById('sg');
+  const list=cat==='all'?CARS:CARS.filter(c=>c.cat===cat);
+  // Render rápido
+  g.innerHTML=list.map((c,i)=>`<div style="transition-delay:${i*.04}s">${cardHTML(c, IMG_CACHE[c.id])}</div>`).join('');
+  bindAdds(g);revealAll();
+  // Actualiza imágenes reales asíncronamente
+  for(const c of list){
+    const url=await loadCarImage(c);
+    const img=g.querySelector(`[data-id="${c.id}"]`)?.closest('.card')?.querySelector('img');
+    if(img && img.src!==url) img.src=url;
+  }
+}
+
+document.getElementById('fbar').addEventListener('click',e=>{
+  const b=e.target.closest('.fbtn');if(!b)return;
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderShop(b.dataset.cat);
+});
+function revealAll(){
+  const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}})},{threshold:.1});
+  document.querySelectorAll('.rev:not(.vis)').forEach(el=>io.observe(el));
+}
+
+// ─── CART LOGIC ──────────────────────────────────────
+function addToCart(id){
+  const c=CARS.find(x=>x.id===id);if(!c)return;
+  const ex=ST.cart.find(x=>x.id===id);
+  if(ex)ex.qty++;else ST.cart.push({...c,qty:1});
+  setC(ST.user.email,ST.cart);updateCart();toast(`${c.nm} añadido — ¡es tuyo! 🏎️`,true);
+}
+function remCart(id){ST.cart=ST.cart.filter(x=>x.id!==id);setC(ST.user.email,ST.cart);updateCart()}
+function chQty(id,d){const it=ST.cart.find(x=>x.id===id);if(!it)return;it.qty+=d;if(it.qty<=0){remCart(id);return}setC(ST.user.email,ST.cart);updateCart()}
+function cartTot(){return ST.cart.reduce((s,i)=>s+i.px*i.qty,0)}
+
+function updateCart(){
+  const qty=ST.cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cbadge').textContent=qty;
+  const list=document.getElementById('citems'),ft=document.getElementById('dft');
+  if(!ST.cart.length){list.innerHTML=`<div class="e-cart"><span class="e-icon">🚗</span>Tu garaje está vacío.<br/>Agrega un clásico americano.</div>`;ft.style.display='none';return}
+  ft.style.display='block';
+  list.innerHTML=ST.cart.map(it=>{
+    const img=IMG_CACHE[it.id]||getFallback(it.cat);
+    return`<div class="ci"><div class="ci-img"><img src="${img}" alt="${it.nm}"/></div><div><div class="ci-nm">${it.nm}</div><div class="ci-yr">${it.mk} · ${it.yr}</div><div class="ci-pr">${fmt(it.px*it.qty)}</div><div class="qty-row"><button class="qb" data-id="${it.id}" data-d="-1">−</button><span class="qv">${it.qty}</span><button class="qb" data-id="${it.id}" data-d="1">+</button></div></div><button class="ci-rm" data-rm="${it.id}">✕</button></div>`;
+  }).join('');
+  document.getElementById('dtot').textContent=fmt(cartTot());
+  list.querySelectorAll('.qb').forEach(b=>b.addEventListener('click',()=>chQty(+b.dataset.id,+b.dataset.d)));
+  list.querySelectorAll('.ci-rm').forEach(b=>b.addEventListener('click',()=>remCart(+b.dataset.rm)));
+}
+
+// ─── DRAWER ──────────────────────────────────────────
+const drawer=document.getElementById('drawer'),dbk=document.getElementById('dbk');
+function openD(){drawer.classList.add('open');dbk.classList.add('show')}
+function closeD(){drawer.classList.remove('open');dbk.classList.remove('show')}
+document.getElementById('crt-btn').addEventListener('click',openD);
+document.getElementById('dcl').addEventListener('click',closeD);
+dbk.addEventListener('click',closeD);
+
+// ─── CHECKOUT ────────────────────────────────────────
+function openCk(){
+  if(!ST.cart.length){toast('Tu garaje está vacío.');return}
+  document.getElementById('olines').innerHTML=ST.cart.map(i=>`<div class="oline"><span>${i.nm} ×${i.qty}</span><span>${fmt(i.px*i.qty)}</span></div>`).join('')+`<div class="oline tot"><span>TOTAL</span><span>${fmt(cartTot())}</span></div>`;
+  document.getElementById('ckout').classList.add('show');closeD();
+}
+function closeCk(){document.getElementById('ckout').classList.remove('show')}
+document.getElementById('btn-ck').addEventListener('click',openCk);
+document.getElementById('mcl').addEventListener('click',closeCk);
+document.getElementById('btn-cf').addEventListener('click',()=>{
+  const addr=document.getElementById('saddr').value.trim();
+  const card=document.getElementById('cnum').value.replace(/\s/g,'');
+  if(!addr){toast('Ingresa una dirección de entrega.');return}
+  if(card.length<16){toast('Ingresa un número de tarjeta válido.');return}
+  closeCk();ST.cart=[];setC(ST.user.email,[]);updateCart();
+  toast('🏁 ¡Pedido confirmado! Tu clásico está en camino.',true);
+});
+document.getElementById('cnum').addEventListener('input',function(){
+  let v=this.value.replace(/\D/g,'').slice(0,16);this.value=v.match(/.{1,4}/g)?.join(' ')||v;
+});
+
+// ─── TOAST ───────────────────────────────────────────
+function toast(msg,ok=false){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='toast show'+(ok?' ok':'');clearTimeout(t._t);
+  t._t=setTimeout(()=>t.className='toast',3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────
+(async function(){
+  // Precarga imágenes en background
+  preloadImages();
+  if(autoLogin()){
+    authHide();
+    document.getElementById('uname').innerHTML=`<strong>${ST.user.name.split(' ')[0]}</strong>`;
+    updateCart();
+    await renderFeatured();
+    revealAll();
+  } else authShow();
+})();
+</script>
+</body>
+</html>
